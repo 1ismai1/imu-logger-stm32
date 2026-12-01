@@ -219,12 +219,12 @@ Every real bug is written up with its symptom, root cause, fix and lesson. Some 
 
 - **No yaw (heading).** Correcting it needs a magnetometer, which the MPU-6050 doesn't have.
 - **Roll and pitch use separate filters**, so they break down near straight up or down and during full flips. Pitch is clamped to ±90°. A quaternion filter would fix this.
-- **A card interrupted mid-write can stay stuck until it is power-cycled.** Firmware can't recover it, so the planned PCB adds a switch on the card's power.
+- **A card interrupted mid-write can stay stuck until it is power-cycled.** On the original breadboard setup firmware couldn't recover it; the custom [Sensor Shield PCB](https://github.com/1ismai1/imu-logger-shield) adds a GPIO-switched 3.3 V regulator (`SD_EN` on `PC7`) so firmware can power-cycle the card (shield bring-up support added in `a4d94c5`, along with `SD_CD` card detect and relocated debug pins off `USART1`).
 - **The 8 MHz clock comes from the ST-Link chip.** Running without the ST-Link powered (on battery, for example) still needs checking.
 - **SPI runs at 10.5 MHz**, limited by the jumper wires.
 
 ## Roadmap
 
-- **Custom shield PCB** that plugs onto the Nucleo, replacing the jumper wires, with a GPIO-controlled power switch for the SD card and a socket for an ESP32-C6 radio
-- **Over-the-air firmware updates** through the ESP32-C6 (Wi-Fi), then mounting the logger on a drone
-- **Quaternion orientation filter**
+- **Custom shield PCB (Done):** 2-layer Altium shield that plugs onto the Nucleo, replacing the jumper wires, with a GPIO-controlled 3.3 V power switch for the SD card and a XIAO ESP32-C3 radio socket — assembled and tested ([imu-logger-shield](https://github.com/1ismai1/imu-logger-shield))
+- **Over-the-air firmware updates (In progress):** custom STM32 A/B bootloader with UART flashing, dual-sector metadata, and IWDG watchdog rollback verified on hardware; Ed25519 signatures and ESP32-C3 Wi-Fi delivery next ([stm32-ota-bootloader](https://github.com/ronitbhanot4/stm32-ota-bootloader))
+- **Quaternion orientation filter (Planned)**
